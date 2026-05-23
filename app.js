@@ -57,6 +57,12 @@ function applySize() {
   canvas.style.height = s.h + 'px'
   canvas.style.transform = `scale(${scale})`
   canvas.style.transformOrigin = 'center center'
+  // 切换尺寸后恢复自定义背景图
+  if (canvas._customBg && customBgDataUrl) {
+    bg.style.backgroundImage = `url(${customBgDataUrl})`
+    bg.style.backgroundSize = 'cover'
+    bg.style.backgroundPosition = 'center'
+  }
 }
 
 // Template grid
@@ -140,6 +146,12 @@ function applyTemplate() {
   const tpl = TEMPLATES[currentTemplate]
   const color = COLOR_SCHEMES[currentColor].gradient
   tpl.apply(canvas, bg, decoration, color)
+  // 自定义背景图优先：模板可能通过 shorthand 覆盖了 backgroundImage
+  if (canvas._customBg && customBgDataUrl) {
+    bg.style.backgroundImage = `url(${customBgDataUrl})`
+    bg.style.backgroundSize = 'cover'
+    bg.style.backgroundPosition = 'center'
+  }
 }
 
 // Background image upload
