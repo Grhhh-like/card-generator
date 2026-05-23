@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>封面卡片生成器 - 免费制作社交媒体封面/海报/配图</title>
+  <meta name="description" content="免费在线制作微信公众号封面、小红书配图、Twitter封面、B站封面、朋友圈海报，支持自定义背景、多种模板、一键下载高清PNG图片">
+  <meta name="keywords" content="封面生成器,公众号封面,小红书配图,社交媒体卡片,海报制作,免费图片生成,B站封面,Twitter封面,朋友圈海报,在线设计">
+  <meta property="og:title" content="封面卡片生成器 - 免费制作社交媒体封面">
+  <meta property="og:description" content="支持6种尺寸、16种模板、12种配色，一键下载高清图片">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <h1>封面卡片生成器</h1>
+      <p class="subtitle">免费制作精美社交媒体封面 · 16种模板 · 一键下载高清图片</p>
+    </div>
+  </header>
+
+  <main class="app">
+    <!-- 左侧：编辑面板 -->
+    <aside class="editor-panel">
+      <!-- 尺寸选择 -->
+      <section class="panel-section">
+        <h3 class="section-title">卡片尺寸</h3>
+        <div class="size-grid" id="sizeGrid">
+          <button class="size-btn active" data-size="wechat">公众号封面<br><small>900×383</small></button>
+          <button class="size-btn" data-size="xiaohongshu">小红书<br><small>1080×1440</small></button>
+          <button class="size-btn" data-size="twitter">Twitter<br><small>1200×675</small></button>
+          <button class="size-btn" data-size="bilibili">B站封面<br><small>1146×717</small></button>
+          <button class="size-btn" data-size="story">手机海报<br><small>1080×1920</small></button>
+          <button class="size-btn" data-size="square">正方形<br><small>1080×1080</small></button>
+        </div>
+      </section>
+
+      <!-- 模板选择 -->
+      <section class="panel-section">
+        <h3 class="section-title">风格模板</h3>
+        <div class="template-grid" id="templateGrid"></div>
+      </section>
+
+      <!-- 配色方案 -->
+      <section class="panel-section">
+        <h3 class="section-title">配色方案</h3>
+        <div class="color-grid" id="colorGrid"></div>
+      </section>
+
+      <!-- 背景图上传 -->
+      <section class="panel-section">
+        <h3 class="section-title">自定义背景</h3>
+        <div class="upload-area" id="uploadArea">
+          <div class="upload-icon">+</div>
+          <div class="upload-text">点击或拖拽上传背景图</div>
+          <div class="upload-hint">支持 JPG / PNG，建议高清大图</div>
+          <input type="file" id="bgUpload" accept="image/*" hidden>
+        </div>
+        <button class="clear-bg-btn" id="clearBgBtn" style="display:none">恢复默认背景</button>
+      </section>
+
+      <!-- 文字编辑 -->
+      <section class="panel-section">
+        <h3 class="section-title">编辑文字</h3>
+        <div class="input-group">
+          <label>主标题</label>
+          <input type="text" id="mainTitle" placeholder="输入主标题" value="你的标题在这里" maxlength="40">
+        </div>
+        <div class="input-group">
+          <label>副标题</label>
+          <input type="text" id="subTitle" placeholder="输入副标题（可选）" value="副标题文字" maxlength="60">
+        </div>
+        <div class="input-group">
+          <label>署名 / 水印</label>
+          <input type="text" id="author" placeholder="输入署名（可选）" value="" maxlength="20">
+        </div>
+        <div class="input-group">
+          <label>标题字号</label>
+          <div class="range-row">
+            <input type="range" id="titleSize" min="16" max="72" value="40">
+            <span id="titleSizeVal">40px</span>
+          </div>
+        </div>
+        <div class="input-group">
+          <label>文字对齐</label>
+          <div class="align-btns">
+            <button class="align-btn" data-align="flex-start" title="居左">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h18v2H3zm0 4h12v2H3zm0 4h18v2H3zm0 4h12v2H3zm0 4h18v2H3z"/></svg>
+            </button>
+            <button class="align-btn active" data-align="center" title="居中">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h18v2H3zm3 4h12v2H6zm-3 4h18v2H3zm3 4h12v2H6zm-3 4h18v2H3z"/></svg>
+            </button>
+            <button class="align-btn" data-align="flex-end" title="居右">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h18v2H3zm6 4h12v2H9zm-6 4h18v2H3zm6 4h12v2H9zm-6 4h18v2H3z"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="input-group">
+          <label>文字颜色</label>
+          <div class="text-color-grid" id="textColorGrid"></div>
+        </div>
+      </section>
+
+      <!-- 下载按钮 -->
+      <section class="panel-section">
+        <button class="download-btn" id="downloadBtn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+          </svg>
+          下载高清图片 (PNG)
+        </button>
+        <p class="download-hint">图片在浏览器本地生成，无需上传服务器</p>
+      </section>
+    </aside>
+
+    <!-- 右侧：预览区域 -->
+    <div class="preview-area">
+      <div class="preview-wrapper">
+        <div class="card-canvas" id="cardCanvas">
+          <div class="card-bg" id="cardBg"></div>
+          <div class="card-content" id="cardContent">
+            <div class="card-main-title" id="previewTitle">你的标题在这里</div>
+            <div class="card-sub-title" id="previewSubTitle">副标题文字</div>
+            <div class="card-author" id="previewAuthor"></div>
+          </div>
+          <div class="card-decoration" id="cardDecoration"></div>
+        </div>
+      </div>
+      <p class="preview-hint">实时预览 · 点击左侧编辑内容</p>
+
+      <!-- 广告位 -->
+      <div class="ad-slot" id="adSlot1">
+        <!-- 接入 AdSense 后替换 -->
+        <!-- <ins class="adsbygoogle" data-ad-client="ca-pub-xxx" data-ad-slot="xxx"></ins> -->
+      </div>
+    </div>
+  </main>
+
+  <!-- Toast 通知 -->
+  <div class="toast" id="toast"></div>
+
+  <footer>
+    <div class="footer-links">
+      <a href="#">关于我们</a>
+      <a href="#">使用帮助</a>
+      <a href="#">隐私政策</a>
+    </div>
+    <p>封面卡片生成器 — 免费开源 · 图片在本地生成，保护你的隐私</p>
+    <!-- 底部广告位 -->
+    <div class="ad-slot ad-bottom" id="adSlot2"></div>
+  </footer>
+
+  <script src="templates.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
