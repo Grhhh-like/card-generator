@@ -97,12 +97,6 @@ function renderColorGrid() {
       document.querySelectorAll('.color-swatch').forEach(d => d.classList.remove('active'))
       div.classList.add('active')
       currentColor = i
-      customBgDataUrl = null
-      canvas._customBg = false
-      bg.style.backgroundImage = ''
-      $('uploadArea').classList.remove('has-image')
-      $('uploadArea').querySelector('.upload-icon') && ($('uploadArea').querySelector('.upload-icon').style.display = '')
-      $('clearBgBtn').style.display = 'none'
       applyTemplate()
       document.querySelectorAll('.template-thumb').forEach(t => {
         t.style.background = c.thumbnail
