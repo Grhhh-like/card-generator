@@ -5,6 +5,7 @@ let currentColor = 0
 let currentTextColor = '#FFFFFF'
 let currentAlign = 'center'
 let customBgDataUrl = null
+let saveTimer = null
 
 // DOM
 const $ = id => document.getElementById(id)
@@ -130,7 +131,6 @@ function renderTextColorGrid() {
 function applyTextColor() {
   $('previewTitle').style.color = currentTextColor
   $('previewSubTitle').style.color = currentTextColor
-  const alpha = currentTextColor === '#2D3436' ? '0.7' : '0.7'
   $('previewAuthor').style.color = currentTextColor
   $('previewAuthor').style.opacity = '0.7'
 }
@@ -216,7 +216,10 @@ function bindEvents() {
   const uploadArea = $('uploadArea')
   const bgUpload = $('bgUpload')
 
-  uploadArea.addEventListener('click', () => bgUpload.click())
+  uploadArea.addEventListener('click', (e) => {
+    if (e.target.tagName === 'IMG') return
+    bgUpload.click()
+  })
   uploadArea.addEventListener('dragover', e => {
     e.preventDefault()
     uploadArea.style.borderColor = 'var(--primary)'
@@ -237,7 +240,8 @@ function bindEvents() {
   })
 
   // Clear background
-  $('clearBgBtn').addEventListener('click', () => {
+  $('clearBgBtn').addEventListener('click', (e) => {
+    e.stopPropagation()
     customBgDataUrl = null
     canvas._customBg = false
     bg.style.backgroundImage = ''
@@ -302,6 +306,11 @@ async function downloadCard() {
 
 // localStorage history
 function saveHistory() {
+  clearTimeout(saveTimer)
+  saveTimer = setTimeout(_saveHistory, 300)
+}
+
+function _saveHistory() {
   const state = {
     size: currentSize,
     template: currentTemplate,
@@ -322,13 +331,25 @@ function loadHistory() {
   try {
     const saved = JSON.parse(localStorage.getItem('cardgen_state'))
     if (!saved) return
+    if (saved.size) {
+      currentSize = saved.size
+      document.querySelectorAll('.size-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.size === saved.size)
+      })
+    }
     if (saved.title) { $('mainTitle').value = saved.title; $('previewTitle').textContent = saved.title }
     if (saved.subTitle) { $('subTitle').value = saved.subTitle; $('previewSubTitle').textContent = saved.subTitle }
     if (saved.author) { $('author').value = saved.author; $('previewAuthor').textContent = saved.author; $('previewAuthor').style.display = 'block' }
     if (saved.titleSize) { $('titleSize').value = saved.titleSize; $('titleSizeVal').textContent = saved.titleSize + 'px'; $('previewTitle').style.fontSize = saved.titleSize + 'px' }
     if (saved.color !== undefined) { currentColor = saved.color; document.querySelectorAll('.color-swatch')[saved.color]?.click() }
     if (saved.template !== undefined) { currentTemplate = saved.template; document.querySelectorAll('.template-thumb')[saved.template]?.click() }
-    if (saved.textColor) { currentTextColor = saved.textColor; applyTextColor() }
+    if (saved.textColor) {
+      currentTextColor = saved.textColor
+      applyTextColor()
+      document.querySelectorAll('.text-color-btn').forEach((b, i) => {
+        b.classList.toggle('active', TEXT_COLORS[i] && TEXT_COLORS[i].value === saved.textColor)
+      })
+    }
     if (saved.align) {
       currentAlign = saved.align
       content.style.alignItems = saved.align
